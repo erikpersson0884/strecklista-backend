@@ -58,12 +58,12 @@ Strecklista is developed by [P.R.I.T.](https://prit.chalmers.it), a committee at
 
 <br>
 
-| Area | Technologies |
-| --- | --- |
-| Backend | Node.js, TypeScript, Express, express-rate-limit |
-| Data | PostgreSQL, Prisma |
-| Auth | Gamma (OAuth2), JWT, client credentials for group clients |
-| Delivery | Docker, Docker Compose, GitHub Actions, Rolldown |
+| Area     | Technologies                                              |
+| -------- | --------------------------------------------------------- |
+| Backend  | Node.js, TypeScript, Express, express-rate-limit          |
+| Data     | PostgreSQL, Prisma                                        |
+| Auth     | Gamma (OAuth2), JWT, client credentials for group clients |
+| Delivery | Docker, Docker Compose, GitHub Actions, Rolldown          |
 
 </details>
 
@@ -178,21 +178,21 @@ The recommended way to host the backend is Docker Compose.
 1. Download [`docker-compose.prod.yaml`](docker-compose.prod.yaml) and fill in `GAMMA_CLIENT_ID` and `GAMMA_REDIRECT_URI` from your Gamma client.
 2. Create a `secrets/` directory next to the compose file with these files:
 
-   | File | Content |
-   | --- | --- |
-   | `gamma-client-secret.txt` | Secret of your Gamma client |
-   | `gamma-api-authorization.txt` | Gamma API authorization header (`pre-shared: xxxx...`) |
-   | `jwt-secret.txt` | Random string used to sign JWTs |
-   | `postgres-password.txt` | Random database password |
-   | `database-url.txt` | `postgresql://postgres:<DATABASE PASSWORD>@db:5432/strecklista` |
+    | File                          | Content                                                         |
+    | ----------------------------- | --------------------------------------------------------------- |
+    | `gamma-client-secret.txt`     | Secret of your Gamma client                                     |
+    | `gamma-api-authorization.txt` | Gamma API authorization header (`pre-shared: xxxx...`)          |
+    | `jwt-secret.txt`              | Random string used to sign JWTs                                 |
+    | `postgres-password.txt`       | Random database password                                        |
+    | `database-url.txt`            | `postgresql://postgres:<DATABASE PASSWORD>@db:5432/strecklista` |
 
 3. Start the stack:
 
-   ```bash
-   docker compose up -d
-   ```
+    ```bash
+    docker compose up -d
+    ```
 
-   The first start can take a while since images need to be pulled.
+    The first start can take a while since images need to be pulled.
 
 4. Initialize the database with Prisma.
 
@@ -217,35 +217,35 @@ The server is configured with environment variables.
 
 **General**
 
-| Name | Default | Description |
-| --- | --- | --- |
-| `PORT` | `8080` | Port the server listens on |
-| `SUPER_GROUP_ID` | P.R.I.T. super group | Comma-separated Gamma super group UUIDs allowed to use the service |
-| `EXPOSE_CORS` | `false` | Allow CORS requests from all origins and disable CORS security (not recommended) |
-| `TRUST_PROXY` | `false` | Enable Express `trust proxy`, needed behind a reverse proxy to avoid rate-limit errors |
+| Name             | Default              | Description                                                                            |
+| ---------------- | -------------------- | -------------------------------------------------------------------------------------- |
+| `PORT`           | `8080`               | Port the server listens on                                                             |
+| `SUPER_GROUP_ID` | P.R.I.T. super group | Comma-separated Gamma super group UUIDs allowed to use the service                     |
+| `EXPOSE_CORS`    | `false`              | Allow CORS requests from all origins and disable CORS security (not recommended)       |
+| `TRUST_PROXY`    | `false`              | Enable Express `trust proxy`, needed behind a reverse proxy to avoid rate-limit errors |
 
 **JWT**
 
-| Name | Default | Description |
-| --- | --- | --- |
-| `JWT_SECRET` | | Secret used to sign JWTs |
-| `JWT_ISSUER` | `strecklista` | Issuer of the JWT |
-| `JWT_EXPIRES_IN` | `43200` | Seconds a JWT is valid after signing (12 hours) |
+| Name             | Default       | Description                                     |
+| ---------------- | ------------- | ----------------------------------------------- |
+| `JWT_SECRET`     |               | Secret used to sign JWTs                        |
+| `JWT_ISSUER`     | `strecklista` | Issuer of the JWT                               |
+| `JWT_EXPIRES_IN` | `43200`       | Seconds a JWT is valid after signing (12 hours) |
 
 **Gamma**
 
-| Name | Default | Description |
-| --- | --- | --- |
-| `GAMMA_CLIENT_ID` | | Public identifier of your Gamma client |
-| `GAMMA_CLIENT_SECRET` | | Secret of your Gamma client |
-| `GAMMA_API_AUTHORIZATION` | | Gamma API authorization header, like `pre-shared: xxxx...` |
-| `GAMMA_REDIRECT_URI` | | Redirect URI of your Gamma client |
+| Name                      | Default | Description                                                |
+| ------------------------- | ------- | ---------------------------------------------------------- |
+| `GAMMA_CLIENT_ID`         |         | Public identifier of your Gamma client                     |
+| `GAMMA_CLIENT_SECRET`     |         | Secret of your Gamma client                                |
+| `GAMMA_API_AUTHORIZATION` |         | Gamma API authorization header, like `pre-shared: xxxx...` |
+| `GAMMA_REDIRECT_URI`      |         | Redirect URI of your Gamma client                          |
 
 **Database**
 
-| Name | Default | Description |
-| --- | --- | --- |
-| `DATABASE_URL` | | Connection URL Prisma uses to reach PostgreSQL |
+| Name           | Default | Description                                    |
+| -------------- | ------- | ---------------------------------------------- |
+| `DATABASE_URL` |         | Connection URL Prisma uses to reach PostgreSQL |
 
 </details>
 
@@ -255,26 +255,26 @@ The server is configured with environment variables.
 
 All endpoints are relative to <https://strecklista.chalmers.it/api>. Responses are JSON, wrapped in `{ "data": ... }` on success or `{ "error": { "code", "message" } }` on failure. Authenticated requests send `Authorization: Bearer <JWT>`.
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/oauth2/authorize` | Redirect to the Gamma login page |
-| `POST` | `/oauth2/token` | Get a JWT (authorization code or client credentials) |
-| `GET` | `/user` | Current user, group and balance |
-| `GET` | `/group` | Group info and members |
-| `GET` `PUT` | `/group/member/<id>` | Get or update a group member |
-| `GET` | `/group/member/by/external/<id>` | Find a member by external ID |
-| `GET` | `/group/transaction` | List transactions (paginated, filterable) |
-| `GET` `PATCH` | `/group/transaction/<id>` | Get a transaction or mark it removed |
-| `POST` | `/group/purchase` | Create a purchase |
-| `POST` | `/group/deposit` | Create a deposit |
-| `POST` | `/group/stock` | Create a stock update |
-| `GET` `POST` | `/group/item` | List or create items |
-| `GET` `PATCH` `DELETE` | `/group/item/<id>` | Get, update or delete an item |
-| `GET` | `/group/item/by/external/<id>` | Find an item by external ID |
-| `GET` `POST` | `/group/client` | List or create group clients |
-| `GET` `DELETE` | `/group/client/<id>` | Get or delete a group client |
-| `GET` | `/meta` | Service version and supported client scopes |
-| `GET` | `/health` | Service health check |
+| Method                 | Endpoint                         | Purpose                                              |
+| ---------------------- | -------------------------------- | ---------------------------------------------------- |
+| `GET`                  | `/oauth2/authorize`              | Redirect to the Gamma login page                     |
+| `POST`                 | `/oauth2/token`                  | Get a JWT (authorization code or client credentials) |
+| `GET`                  | `/user`                          | Current user, group and balance                      |
+| `GET`                  | `/group`                         | Group info and members                               |
+| `GET` `PUT`            | `/group/member/<id>`             | Get or update a group member                         |
+| `GET`                  | `/group/member/by/external/<id>` | Find a member by external ID                         |
+| `GET`                  | `/group/transaction`             | List transactions (paginated, filterable)            |
+| `GET` `PATCH`          | `/group/transaction/<id>`        | Get a transaction or mark it removed                 |
+| `POST`                 | `/group/purchase`                | Create a purchase                                    |
+| `POST`                 | `/group/deposit`                 | Create a deposit                                     |
+| `POST`                 | `/group/stock`                   | Create a stock update                                |
+| `GET` `POST`           | `/group/item`                    | List or create items                                 |
+| `GET` `PATCH` `DELETE` | `/group/item/<id>`               | Get, update or delete an item                        |
+| `GET`                  | `/group/item/by/external/<id>`   | Find an item by external ID                          |
+| `GET` `POST`           | `/group/client`                  | List or create group clients                         |
+| `GET` `DELETE`         | `/group/client/<id>`             | Get or delete a group client                         |
+| `GET`                  | `/meta`                          | Service version and supported client scopes          |
+| `GET`                  | `/health`                        | Service health check                                 |
 
 See [API.md](docs/API.md) for request bodies, response types, examples and error codes.
 
@@ -326,25 +326,25 @@ pnpm run check
 </table>
 
 <!-- Repo info shields -->
+
 [version-shield]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Folillin%2Fstrecklista-backend%2Frefs%2Fheads%2Fmain%2Fpackage.json&query=%24.version&label=Version&labelColor=%23222&color=%2309cdda&style=for-the-badge
 [version-url]: https://github.com/olillin/strecklista-backend/blob/main/package.json
-
 [last-commit-shield]: https://img.shields.io/github/last-commit/olillin/strecklista-backend/main?style=for-the-badge&cacheSeconds=30
 [last-commit-url]: https://github.com/olillin/strecklista-backend/commits/main
-
 [repo-size-shield]: https://img.shields.io/github/repo-size/olillin/strecklista-backend?style=for-the-badge&cacheSeconds=60
 [repo-size-url]: https://github.com/olillin/strecklista-backend
-
 [build-shield]: https://img.shields.io/github/actions/workflow/status/olillin/strecklista-backend/node-ci.yml?branch=main&style=for-the-badge
 [build-url]: https://github.com/olillin/strecklista-backend/actions
 
 <!-- Authors -->
+
 [author-shield1]: https://img.shields.io/badge/Author-olillin-purple?style=for-the-badge
 [author-url1]: https://github.com/olillin
 [author-shield2]: https://img.shields.io/badge/Author-Erik%20Persson-purple?style=for-the-badge
 [author-url2]: https://github.com/erikpersson0884
 
 <!-- Tech stack shields -->
+
 [tech1-shield]: https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white&style=for-the-badge
 [tech2-shield]: https://img.shields.io/badge/Express-000000?logo=express&logoColor=white&style=for-the-badge
 [tech3-shield]: https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white&style=for-the-badge
@@ -353,5 +353,6 @@ pnpm run check
 [tech6-shield]: https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white&style=for-the-badge
 
 <!-- Tooling & CI shields -->
+
 [tool1-shield]: https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white&style=for-the-badge
 [tool2-shield]: https://img.shields.io/badge/GitHub%20Actions-2088FF?logo=githubactions&logoColor=white&style=for-the-badge
